@@ -1,0 +1,57 @@
+<app-data-table
+  title="User Management"
+  [data]="users"
+  [columns]="columns"
+  [sortFieldOptions]="sortFieldOptions"
+  [loading]="loading"
+  noDataMessage="No users found. Click the 'Add New User' button below to create your first user."
+  [showSerialNumber]="true"
+  [actions]="['edit', 'delete']"
+  (edit)="openEditModal($event)"
+  (delete)="deleteUser($event)">
+</app-data-table>
+
+<!-- Action Bar - Always at bottom of user list -->
+<div class="action-bar">
+  <button (click)="toggleAddForm()" class="btn-primary">
+    {{ showAddForm ? 'Cancel' : '+ Add New User' }}
+  </button>
+  <button (click)="loadUsers()" class="btn-secondary" [disabled]="loading">
+    {{ loading ? 'Refreshing...' : 'Refresh' }}
+  </button>
+</div>
+
+<!-- Add User Form  -->
+<div *ngIf="showAddForm" class="add-form">
+  <h3>Add New User</h3>
+  <div class="form-group">
+    <label>Name:</label>
+    <input type="text" [(ngModel)]="newUser.name" class="form-control" placeholder="Enter user name">
+  </div>
+  <div class="form-group">
+    <label>Email:</label>
+    <input type="email" [(ngModel)]="newUser.email" class="form-control" placeholder="Enter email address">
+    <small class="form-hint">Please enter a valid email address (e.g., user@example.com)</small>
+  </div>
+  <button (click)="addUser()" class="btn-primary">Create User</button>
+  <button (click)="toggleAddForm()" class="btn-secondary">Cancel</button>
+</div>
+
+<!-- Edit Modal -->
+<div *ngIf="showEditModal" class="modal-overlay" (click)="closeEditModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <h3>Edit User</h3>
+    <div *ngIf="editingUser" class="form-group">
+      <label>Name:</label>
+      <input type="text" [(ngModel)]="editingUser.name" class="form-control">
+      
+      <label>Email:</label>
+      <input type="email" [(ngModel)]="editingUser.email" class="form-control">
+      <small class="form-hint">Please enter a valid email address (e.g., user@example.com)</small>
+    </div>
+    <div class="modal-actions">
+      <button (click)="updateUser()" class="btn-primary">Save Changes</button>
+      <button (click)="closeEditModal()" class="btn-secondary">Cancel</button>
+    </div>
+  </div>
+</div>

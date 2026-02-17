@@ -1,0 +1,35 @@
+<h2>Add New Task</h2>
+
+<div class="form-container">
+    <div class="form-group">
+        <label>Select User: *</label>
+        <select [(ngModel)]="userId" required>
+            <option [ngValue]="undefined">Select a user...</option>
+            <option *ngFor="let user of users" [ngValue]="user.id">{{user.name}} ({{user.email}})</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Title: *</label>
+        <input type="text" [(ngModel)]="task.title" placeholder="Enter task title" required>
+    </div>
+
+    <div class="form-group">
+        <label>Description: *</label>
+        <textarea [(ngModel)]="task.description" rows="10" maxlength="500" required>
+        </textarea>
+    </div>
+
+    <div class="form-group">
+        <label>Status: *</label>
+        <select [(ngModel)]="task.status" required>
+            <option value="OPEN">OPEN</option>
+            <option value="IN_PROGRESS">IN_PROGRESS</option>
+            <option value="DONE">DONE</option>
+        </select>
+    </div>
+
+    <button (click)="addTask()" class="btn-primary" [disabled]="!userId || !task.title || !task.description">
+        Add Task
+    </button>
+</div>

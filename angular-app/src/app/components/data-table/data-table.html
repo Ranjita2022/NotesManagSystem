@@ -1,0 +1,109 @@
+<h2 *ngIf="title">{{title}}</h2>
+
+<!-- Sorting Controls -->
+<div *ngIf="allData.length > 0 && !loading && sortFieldOptions.length > 0" class="sort-controls">
+  <label for="sortField">Sort by:</label>
+  <select id="sortField" [(ngModel)]="sortField" (change)="onSortFieldChange()" class="form-control">
+    <option *ngFor="let option of sortFieldOptions" [value]="option.value">{{option.label}}</option>
+  </select>
+  
+  <button (click)="toggleSortDirection()" class="btn-sort" [title]="sortDirection === 'asc' ? 'Ascending' : 'Descending'">
+    <span *ngIf="sortDirection === 'asc'">↑ Ascending</span>
+    <span *ngIf="sortDirection === 'desc'">↓ Descending</span>
+  </button>
+</div>
+
+<!-- Table Container -->
+<div class="table-container">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <p class="loading-message">⏳ Loading data...</p>
+  </div>
+  
+  <!-- No Data Message -->
+  <div *ngIf="!loading && allData.length === 0" class="no-data-message">
+    <h3>{{noDataMessage}}</h3>
+  </div>
+  
+  <!-- Data Table -->
+  <div *ngIf="!loading && displayedData.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th *ngIf="showSerialNumber">SL No.</th>
+          <th *ngFor="let column of columns">{{column.label}}</th>
+          <th *ngIf="actions.length > 0">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of displayedData; let i=index">
+          <td *ngIf="showSerialNumber">{{getSerialNumber(i)}}</td>
+          <td *ngFor="let column of columns">
+            <!-- Text Type -->
+            <ng-container *ngIf="!column.type || column.type === 'text'">
+              {{getCellValue(item, column)}}
+            </ng-container>
+            
+            <!-- Date Type -->
+            <ng-container *ngIf="column.type === 'date'">
+              {{getCellValue(item, column) ? (getCellValue(item, column) | date:'short') : 'N/A'}}
+            </ng-container>
+            
+            <!-- Badge Type -->
+            <ng-container *ngIf="column.type === 'badge'">
+              <span class="status-badge" [ngClass]="getBadgeClasses(item, column)">
+                {{getCellValue(item, column)}}
+              </span>
+            </ng-container>
+          </td>
+          <td class="action-buttons" *ngIf="actions.length > 0">
+            <button *ngIf="actions.includes('edit')" 
+                    (click)="onEdit(item)" 
+                    class="btn-edit" 
+                    [title]="'Edit ID: ' + item.id">
+              {{actions.includes('delete') ? 'Edit' : 'Update'}}
+            </button>
+            <button *ngIf="actions.includes('delete')" 
+                    (click)="onDelete(item)" 
+                    class="btn-delete" 
+                    [title]="'Delete ID: ' + item.id">
+              Delete
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    
+    <!-- Pagination -->
+    <div class="pagination">
+      <div class="items-per-page">
+        <label for="itemsPerPage">Items per page:</label>
+        <select id="itemsPerPage" [(ngModel)]="itemsPerPage" (change)="onItemsPerPageChange()" class="form-control">
+          <option *ngFor="let option of itemsPerPageOptions" [value]="option">{{option}}</option>
+        </select>
+      </div>
+      
+      <div class="pagination-info">
+        Page {{currentPage}} of {{totalPages}} ({{allData.length}} total items)
+      </div>
+      
+      <div class="pagination-controls">
+        <button [disabled]="currentPage === 1" (click)="goToPage(1)" class="btn-page">First</button>
+        <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)" class="btn-page">Previous</button>
+        
+        <ng-container *ngFor="let page of getPaginationPages()">
+          <button *ngIf="page > 0" 
+                  (click)="goToPage(page)" 
+                  class="btn-page" 
+                  [class.active]="currentPage === page">
+            {{page}}
+          </button>
+          <span *ngIf="page === -1" class="pagination-ellipsis">...</span>
+        </ng-container>
+        
+        <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)" class="btn-page">Next</button>
+        <button [disabled]="currentPage === totalPages" (click)="goToPage(totalPages)" class="btn-page">Last</button>
+      </div>
+    </div>
+  </div>
+</div>

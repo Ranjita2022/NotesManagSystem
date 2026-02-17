@@ -1,0 +1,96 @@
+<h2>Task List</h2>
+
+<!-- Sorting Controls -->
+<div *ngIf="allTasks.length > 0" class="sort-controls">
+  <label for="sortField">Sort by:</label>
+  <select id="sortField" [(ngModel)]="sortField" (change)="onSortFieldChange()" class="form-control">
+    <option *ngFor="let option of sortFieldOptions" [value]="option.value">{{option.label}}</option>
+  </select>
+  
+  <button (click)="toggleSortDirection()" class="btn-sort" [title]="sortDirection === 'asc' ? 'Ascending' : 'Descending'">
+    <span *ngIf="sortDirection === 'asc'">↑ Ascending</span>
+    <span *ngIf="sortDirection === 'desc'">↓ Descending</span>
+  </button>
+</div>
+
+<!-- Task Table -->
+<div class="task-container">
+  <div *ngIf="tasks.length === 0" class="no-data-message">
+    <h3>No Tasks Found</h3>
+    <p>There are currently no tasks in the system. Click "Add Task" to create your first task.</p>
+  </div>
+  <table *ngIf="tasks.length > 0" class="table">
+    <thead>
+      <tr>
+        <th>SL No.</th>
+        <th>Title</th>
+        <th>Description</th>
+        <th>Status</th>
+        <th>Created Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let task of tasks; let i=index">
+        <td>{{getSerialNumber(i)}}</td>
+        <td>{{task.title}}</td>
+        <td>{{task.description}}</td>
+        <td>
+          <span class="status-badge" [class.status-open]="task.status === 'OPEN'" 
+                [class.status-done]="task.status === 'DONE'">
+            {{task.status}}
+          </span>
+        </td>
+        <td>{{task.createdDate ? (task.createdDate | date:'short') : 'N/A'}}</td>
+        <td class="action-buttons">
+          <button (click)="openEditModal(task)" class="btn-edit" [title]="'Edit Task ID: ' + task.id">Update</button>
+          <button (click)="deleteTask(task.id)" class="btn-delete" [title]="'Delete Task ID: ' + task.id">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+ 
+  
+  <!-- Pagination -->
+  <div *ngIf="tasks.length > 0" class="pagination">
+    <div class="items-per-page">
+      <label for="itemsPerPage">Items per page:</label>
+      <select id="itemsPerPage" [(ngModel)]="itemsPerPage" (change)="onItemsPerPageChange()" class="form-control">
+        <option *ngFor="let option of itemsPerPageOptions" [value]="option">{{option}}</option>
+      </select>
+    </div>
+    <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1" class="btn-secondary">
+      Previous
+    </button>
+    <span class="page-info">Page {{currentPage}} of {{totalPages}}</span>
+    <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages" class="btn-secondary">
+      Next
+    </button>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div *ngIf="showEditModal" class="modal-overlay" (click)="closeEditModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <h3>Edit Task</h3>
+    <div *ngIf="editingTask" class="form-group">
+      <label>Title:</label>
+      <input type="text" [(ngModel)]="editingTask.title" class="form-control">
+      
+      <label>Description:</label>
+      <textarea [(ngModel)]="editingTask.description" class="form-control" rows="3"></textarea>
+      
+      <label>Status:</label>
+      <select [(ngModel)]="editingTask.status" class="form-control">
+        <option value="OPEN">Open</option>
+        <option value="IN_PROGRESS">In Progress</option>
+        <option value="DONE">Done</option>  
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button (click)="updateTask()" class="btn-primary">Save Changes</button>
+      <button (click)="closeEditModal()" class="btn-secondary">Cancel</button>
+    </div>
+  </div>
+</div>

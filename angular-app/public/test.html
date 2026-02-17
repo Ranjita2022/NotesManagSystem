@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test</title>
+</head>
+<body>
+    <h1>API Test Page</h1>
+    <button onclick="testUsers()">Test Users API</button>
+    <button onclick="testTasks()">Test Tasks API</button>
+    <pre id="output"></pre>
+
+    <script>
+        async function testUsers() {
+            try {
+                const response = await fetch('http://localhost:4200/api/users');
+                const data = await response.json();
+                document.getElementById('output').textContent = 'Users:\n' + JSON.stringify(data, null, 2);
+                console.log('Users:', data);
+            } catch (error) {
+                document.getElementById('output').textContent = 'Error: ' + error.message;
+                console.error('Error:', error);
+            }
+        }
+
+        async function testTasks() {
+            try {
+                const response = await fetch('http://localhost:4200/api/tasks');
+                const data = await response.json();
+                document.getElementById('output').textContent = 'Tasks:\n' + JSON.stringify(data, null, 2);
+                console.log('Tasks:', data);
+            } catch (error) {
+                document.getElementById('output').textContent = 'Error: ' + error.message;
+                console.error('Error:', error);
+            }
+        }
+
+        // Auto-test on load
+        window.onload = function() {
+            testTasks();
+        };
+    </script>
+</body>
+</html>
